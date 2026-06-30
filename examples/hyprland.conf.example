@@ -2,4 +2,4 @@
 # Добавьте строку ниже в свой ~/.config/hypr/hyprland.conf
 # (путь поправьте под результат install.sh, если ставили не через него)
 
-bind = SUPER SHIFT, D, exec, ~/.local/share/hypr-dvd-bounce/dvd-bounce.sh toggle
+bind = SUPER SHIFT, F, exec, ~/.local/share/hypr-dvd-bounce/dvd-bounce.sh toggle

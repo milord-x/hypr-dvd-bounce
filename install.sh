@@ -19,4 +19,4 @@ chmod +x "$INSTALL_DIR/dvd-bounce.sh"
 echo "Установлено в: $INSTALL_DIR"
 echo
 echo "Добавьте в hyprland.conf биндинг:"
-echo "  bind = SUPER SHIFT, D, exec, $INSTALL_DIR/dvd-bounce.sh toggle"
+echo "  bind = SUPER SHIFT, F, exec, $INSTALL_DIR/dvd-bounce.sh toggle"
