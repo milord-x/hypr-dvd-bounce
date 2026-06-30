@@ -21,10 +21,13 @@ stop_bounce() {
 }
 
 run_loop() {
+    local running=1
+    trap 'running=0' TERM INT
+
     local frame_delay
     frame_delay=$(awk -v fps="$DVD_FPS" 'BEGIN { printf "%.4f", 1 / fps }')
 
-    while true; do
+    while (( running )); do
         read -r x_min y_min x_max y_max < <(get_workarea)
 
         local windows
@@ -59,7 +62,7 @@ run_loop() {
             hyprctl dispatch movewindowpixel "exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr" >/dev/null
         done
 
-        sleep "$frame_delay"
+        sleep "$frame_delay" || true
     done
 }
 
