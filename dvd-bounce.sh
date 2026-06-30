@@ -34,6 +34,7 @@ run_loop() {
         windows=$(get_windows)
 
         local addrs=()
+        local held_addrs=""
         while IFS= read -r addr; do
             [[ -z "$addr" ]] && continue
             addrs+=("$addr")
@@ -46,6 +47,19 @@ run_loop() {
             cur_y=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .y' <<<"$windows")
 
             physics_init_window "$addr" "$cur_x" "$cur_y" "$w" "$h"
+
+            # если реальная позиция окна не совпадает с той, что мы поставили
+            # в прошлом кадре — окно сейчас тащит пользователь (SUPER+ЛКМ).
+            # Отдаём ему управление: синхронизируем физику с реальностью и
+            # не применяем движение в этом кадре.
+            if [[ -n "${WIN_X[$addr]+set}" ]] && (( cur_x != WIN_X[$addr] || cur_y != WIN_Y[$addr] )); then
+                WIN_X[$addr]=$cur_x
+                WIN_Y[$addr]=$cur_y
+                held_addrs+=" $addr "
+            fi
+
+            WIN_W[$addr]=$w
+            WIN_H[$addr]=$h
         done < <(jq -r '.[].address' <<<"$windows")
 
         physics_resolve_all_collisions addrs
@@ -58,6 +72,7 @@ run_loop() {
         done
 
         for addr in "${addrs[@]}"; do
+            [[ "$held_addrs" == *" $addr "* ]] && continue
             physics_step_bounds "$addr" "$x_min" "$y_min" "$x_max" "$y_max"
             hyprctl dispatch movewindowpixel "exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr" >/dev/null
         done
