@@ -12,3 +12,10 @@ screen like the classic DVD logo, complete with collisions between windows.
 - Elastic collisions between windows (AABB-based), not just wall bounces
 - Toggle on/off with a single keybind
 - Pure bash + `hyprctl` + `jq` — no extra runtime dependencies
+
+## Requirements
+
+- [Hyprland](https://hyprland.org)
+- `bash` (5.x recommended)
+- `jq`
+- `awk` (usually preinstalled)
