@@ -4,6 +4,7 @@ Turn your open windows into a bouncing DVD screensaver — for [Hyprland](https:
 
 ![license](https://img.shields.io/badge/license-MIT-blue.svg)
 ![shell](https://img.shields.io/badge/shell-bash-89e051.svg)
+[![ShellCheck](https://github.com/milord-x/hypr-dvd-bounce/actions/workflows/shellcheck.yml/badge.svg)](https://github.com/milord-x/hypr-dvd-bounce/actions/workflows/shellcheck.yml)
 
 Press a hotkey and every window on your active workspace starts bouncing around the
 screen like the classic DVD logo, complete with collisions between windows.
