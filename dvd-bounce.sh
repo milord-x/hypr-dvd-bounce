@@ -20,7 +20,67 @@ stop_bounce() {
     fi
 }
 
+run_loop() {
+    local frame_delay
+    frame_delay=$(awk -v fps="$DVD_FPS" 'BEGIN { printf "%.4f", 1 / fps }')
+
+    while true; do
+        read -r x_min y_min x_max y_max < <(get_workarea)
+
+        local windows
+        windows=$(get_windows)
+
+        local addrs=()
+        while IFS= read -r addr; do
+            [[ -z "$addr" ]] && continue
+            addrs+=("$addr")
+
+            local w h
+            w=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .width' <<<"$windows")
+            h=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .height' <<<"$windows")
+            local cur_x cur_y
+            cur_x=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .x' <<<"$windows")
+            cur_y=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .y' <<<"$windows")
+
+            physics_init_window "$addr" "$cur_x" "$cur_y" "$w" "$h"
+        done < <(jq -r '.[].address' <<<"$windows")
+
+        physics_resolve_all_collisions addrs
+
+        for addr in "${addrs[@]}"; do
+            physics_step_bounds "$addr" "$x_min" "$y_min" "$x_max" "$y_max"
+            hyprctl dispatch movewindowpixel "exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr" >/dev/null
+        done
+
+        sleep "$frame_delay"
+    done
+}
+
+start_bounce() {
+    if is_running; then
+        echo "DVD bounce: уже запущено"
+        return
+    fi
+
+    # все окна на активном воркспейсе переводим в floating,
+    # иначе hyprctl movewindowpixel не сможет их свободно двигать
+    local windows
+    windows=$(get_windows)
+    while IFS=$'\t' read -r addr floating; do
+        [[ -z "$addr" ]] && continue
+        ensure_floating "$addr" "$floating"
+    done < <(jq -r '.[] | "\(.address)\t\(.floating)"' <<<"$windows")
+
+    run_loop &
+    disown
+    echo $! > "$DVD_PID_FILE"
+    echo "DVD bounce: запущено (pid $(cat "$DVD_PID_FILE"))"
+}
+
 case "${1:-toggle}" in
+    start)
+        start_bounce
+        ;;
     stop)
         stop_bounce
         ;;
@@ -28,7 +88,7 @@ case "${1:-toggle}" in
         if is_running; then
             stop_bounce
         else
-            echo "DVD bounce: запуск ещё не реализован (см. следующие коммиты)"
+            start_bounce
         fi
         ;;
     *)
