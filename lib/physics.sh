@@ -54,3 +54,20 @@ physics_step_bounds() {
     WIN_X[$addr]=$nx
     WIN_Y[$addr]=$ny
 }
+
+# Проверяет пересечение двух прямоугольников (AABB).
+# Возвращает 0 (true), если окна addr1 и addr2 перекрываются.
+physics_aabb_overlap() {
+    local addr1="$1" addr2="$2"
+
+    local ax1=${WIN_X[$addr1]} ay1=${WIN_Y[$addr1]}
+    local ax2=$(( ax1 + WIN_W[$addr1] )) ay2=$(( ay1 + WIN_H[$addr1] ))
+
+    local bx1=${WIN_X[$addr2]} by1=${WIN_Y[$addr2]}
+    local bx2=$(( bx1 + WIN_W[$addr2] )) by2=$(( by1 + WIN_H[$addr2] ))
+
+    if (( ax1 < bx2 && ax2 > bx1 && ay1 < by2 && ay2 > by1 )); then
+        return 0
+    fi
+    return 1
+}
