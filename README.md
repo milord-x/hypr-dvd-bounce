@@ -19,3 +19,14 @@ screen like the classic DVD logo, complete with collisions between windows.
 - `bash` (5.x recommended)
 - `jq`
 - `awk` (usually preinstalled)
+
+## Installation
+
+```bash
+git clone https://github.com/milord-x/hypr-dvd-bounce.git
+cd hypr-dvd-bounce
+./install.sh
+```
+
+This copies the scripts to `~/.local/share/hypr-dvd-bounce` and prints the keybind
+line to add to your config.
