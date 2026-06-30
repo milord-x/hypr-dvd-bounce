@@ -47,6 +47,13 @@ run_loop() {
 
         physics_resolve_all_collisions addrs
 
+        # забыть состояние окон, которых больше нет на воркспейсе (закрылись/перенесены)
+        for known_addr in "${!WIN_VX[@]}"; do
+            if [[ ! " ${addrs[*]} " == *" $known_addr "* ]]; then
+                physics_forget_window "$known_addr"
+            fi
+        done
+
         for addr in "${addrs[@]}"; do
             physics_step_bounds "$addr" "$x_min" "$y_min" "$x_max" "$y_max"
             hyprctl dispatch movewindowpixel "exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr" >/dev/null
