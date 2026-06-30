@@ -2,6 +2,9 @@
 
 Turn your open windows into a bouncing DVD screensaver — for [Hyprland](https://hyprland.org).
 
+![license](https://img.shields.io/badge/license-MIT-blue.svg)
+![shell](https://img.shields.io/badge/shell-bash-89e051.svg)
+
 Press a hotkey and every window on your active workspace starts bouncing around the
 screen like the classic DVD logo, complete with collisions between windows.
 
@@ -86,3 +89,12 @@ Edit `config.sh` (in the install directory) to tune the effect:
 - Clicking a bouncing window works (it's just a window sitting at its
   current frame position), but actually hitting it with the cursor while it
   moves is, by design, as hard as it sounds.
+
+## Contributing
+
+Issues and pull requests are welcome. Keep contributions dependency-free
+(bash + hyprctl + jq) unless there's a strong reason otherwise.
+
+## License
+
+[MIT](LICENSE)
