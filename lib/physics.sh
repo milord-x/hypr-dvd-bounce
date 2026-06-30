@@ -71,3 +71,53 @@ physics_aabb_overlap() {
     fi
     return 1
 }
+
+# Разрешает коллизию между двумя пересекающимися окнами:
+# меняет их векторы скорости местами (упругий отскок а-ля бильярдные шары)
+# и расталкивает их по центрам, чтобы не залипали друг в друге.
+physics_resolve_collision() {
+    local addr1="$1" addr2="$2"
+
+    local tmp_vx=${WIN_VX[$addr1]} tmp_vy=${WIN_VY[$addr1]}
+    WIN_VX[$addr1]=${WIN_VX[$addr2]}
+    WIN_VY[$addr1]=${WIN_VY[$addr2]}
+    WIN_VX[$addr2]=$tmp_vx
+    WIN_VY[$addr2]=$tmp_vy
+
+    # центры окон, чтобы понять, в какую сторону их раздвинуть
+    local cx1=$(( WIN_X[$addr1] + WIN_W[$addr1] / 2 ))
+    local cy1=$(( WIN_Y[$addr1] + WIN_H[$addr1] / 2 ))
+    local cx2=$(( WIN_X[$addr2] + WIN_W[$addr2] / 2 ))
+    local cy2=$(( WIN_Y[$addr2] + WIN_H[$addr2] / 2 ))
+
+    local push=4
+    if (( cx1 <= cx2 )); then
+        WIN_X[$addr1]=$(( WIN_X[$addr1] - push ))
+        WIN_X[$addr2]=$(( WIN_X[$addr2] + push ))
+    else
+        WIN_X[$addr1]=$(( WIN_X[$addr1] + push ))
+        WIN_X[$addr2]=$(( WIN_X[$addr2] - push ))
+    fi
+
+    if (( cy1 <= cy2 )); then
+        WIN_Y[$addr1]=$(( WIN_Y[$addr1] - push ))
+        WIN_Y[$addr2]=$(( WIN_Y[$addr2] + push ))
+    else
+        WIN_Y[$addr1]=$(( WIN_Y[$addr1] + push ))
+        WIN_Y[$addr2]=$(( WIN_Y[$addr2] - push ))
+    fi
+}
+
+# Перебирает все пары окон и разрешает найденные коллизии.
+# Принимает имя bash-массива (nameref) со списком адресов окон.
+physics_resolve_all_collisions() {
+    local -n _physics_addrs="$1"
+    local i j
+    for (( i = 0; i < ${#_physics_addrs[@]}; i++ )); do
+        for (( j = i + 1; j < ${#_physics_addrs[@]}; j++ )); do
+            if physics_aabb_overlap "${_physics_addrs[$i]}" "${_physics_addrs[$j]}"; then
+                physics_resolve_collision "${_physics_addrs[$i]}" "${_physics_addrs[$j]}"
+            fi
+        done
+    done
+}
