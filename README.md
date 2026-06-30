@@ -40,10 +40,10 @@ line to add to your config.
 Add to `~/.config/hypr/hyprland.conf` (see also [examples/hyprland.conf.example](examples/hyprland.conf.example)):
 
 ```ini
-bind = SUPER SHIFT, F, exec, ~/.local/share/hypr-dvd-bounce/dvd-bounce.sh toggle
+bind = SUPER CTRL, F, exec, ~/.local/share/hypr-dvd-bounce/dvd-bounce.sh toggle
 ```
 
-Reload Hyprland config (`hyprctl reload`), then press `SUPER SHIFT F` to start
+Reload Hyprland config (`hyprctl reload`), then press `SUPER CTRL F` to start
 the bounce, and again to stop it.
 
 You can also drive it manually without a keybind:
