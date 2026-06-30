@@ -27,24 +27,28 @@ run_loop() {
     local frame_delay
     frame_delay=$(awk -v fps="$DVD_FPS" 'BEGIN { printf "%.4f", 1 / fps }')
 
+    # workarea меняется только при смене/реконфигурации монитора —
+    # пересчитываем раз в секунду, а не каждый кадр, чтобы не тратить
+    # на это большую часть кадрового бюджета
+    local workarea_interval=$DVD_FPS
+    local frame_count=0
+    local x_min y_min x_max y_max
+    read -r x_min y_min x_max y_max < <(get_workarea)
+
     while (( running )); do
-        read -r x_min y_min x_max y_max < <(get_workarea)
+        if (( frame_count % workarea_interval == 0 )); then
+            read -r x_min y_min x_max y_max < <(get_workarea)
+        fi
+        frame_count=$(( frame_count + 1 ))
 
         local windows
         windows=$(get_windows)
 
         local addrs=()
         local held_addrs=""
-        while IFS= read -r addr; do
+        while IFS=$'\t' read -r addr cur_x cur_y w h; do
             [[ -z "$addr" ]] && continue
             addrs+=("$addr")
-
-            local w h
-            w=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .width' <<<"$windows")
-            h=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .height' <<<"$windows")
-            local cur_x cur_y
-            cur_x=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .x' <<<"$windows")
-            cur_y=$(jq -r --arg a "$addr" '.[] | select(.address == $a) | .y' <<<"$windows")
 
             physics_init_window "$addr" "$cur_x" "$cur_y" "$w" "$h"
 
@@ -60,7 +64,7 @@ run_loop() {
 
             WIN_W[$addr]=$w
             WIN_H[$addr]=$h
-        done < <(jq -r '.[].address' <<<"$windows")
+        done < <(jq -r '.[] | "\(.address)\t\(.x)\t\(.y)\t\(.width)\t\(.height)"' <<<"$windows")
 
         physics_resolve_all_collisions addrs
 
@@ -71,11 +75,13 @@ run_loop() {
             fi
         done
 
+        local batch=""
         for addr in "${addrs[@]}"; do
             [[ "$held_addrs" == *" $addr "* ]] && continue
             physics_step_bounds "$addr" "$x_min" "$y_min" "$x_max" "$y_max"
-            hyprctl dispatch movewindowpixel "exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr" >/dev/null
+            batch+="dispatch movewindowpixel exact ${WIN_X[$addr]} ${WIN_Y[$addr]},address:$addr ; "
         done
+        [[ -n "$batch" ]] && hyprctl --batch "$batch" >/dev/null
 
         sleep "$frame_delay" || true
     done
