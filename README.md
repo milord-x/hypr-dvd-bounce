@@ -62,3 +62,17 @@ Edit `config.sh` (in the install directory) to tune the effect:
 | `DVD_FPS`     | `15`    | Animation frame rate                          |
 | `DVD_SPEED`   | `12`    | Movement speed in pixels per frame            |
 | `DVD_PID_FILE`| `$XDG_RUNTIME_DIR/hypr-dvd-bounce.pid` | Where the running loop's PID is tracked |
+
+## How it works
+
+1. `lib/screen.sh` reads the active monitor's resolution, `reserved` area
+   (panels like waybar) and `general:gaps_out` via `hyprctl` to compute the
+   real bounce boundaries.
+2. `lib/windows.sh` lists windows on the active workspace and switches them
+   to floating so they can be moved freely.
+3. `lib/physics.sh` tracks each window's position/velocity and steps the
+   simulation: wall bounces plus AABB collision detection/response between
+   windows.
+4. `dvd-bounce.sh` runs this as a loop in the background, moving windows via
+   `hyprctl dispatch movewindowpixel`, controlled by a PID file for
+   start/stop/toggle.
