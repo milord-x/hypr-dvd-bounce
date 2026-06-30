@@ -76,3 +76,13 @@ Edit `config.sh` (in the install directory) to tune the effect:
 4. `dvd-bounce.sh` runs this as a loop in the background, moving windows via
    `hyprctl dispatch movewindowpixel`, controlled by a PID file for
    start/stop/toggle.
+
+## Known issues
+
+- Animation is driven by polling `hyprctl`/`jq` on an interval, not a true
+  render loop — expect ~15-20 FPS at most, choppier with many windows open.
+- Windows are not automatically switched back from floating to tiled when
+  the effect stops.
+- Clicking a bouncing window works (it's just a window sitting at its
+  current frame position), but actually hitting it with the cursor while it
+  moves is, by design, as hard as it sounds.
