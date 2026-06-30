@@ -52,3 +52,13 @@ You can also drive it manually without a keybind:
 Only windows on the **currently active workspace** are affected. Windows are
 switched to floating mode automatically so they can move freely; tiling layout
 is not restored automatically when you stop the effect.
+
+## Configuration
+
+Edit `config.sh` (in the install directory) to tune the effect:
+
+| Variable      | Default | Description                                   |
+|---------------|---------|------------------------------------------------|
+| `DVD_FPS`     | `15`    | Animation frame rate                          |
+| `DVD_SPEED`   | `12`    | Movement speed in pixels per frame            |
+| `DVD_PID_FILE`| `$XDG_RUNTIME_DIR/hypr-dvd-bounce.pid` | Where the running loop's PID is tracked |
