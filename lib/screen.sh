@@ -25,10 +25,17 @@ get_workarea() {
     reserved_right=$(jq -r '.reserved[2]' <<<"$mon")
     reserved_bottom=$(jq -r '.reserved[3]' <<<"$mon")
 
-    local x_min=$((x + reserved_left))
-    local y_min=$((y + reserved_top))
-    local x_max=$((x + width - reserved_right))
-    local y_max=$((y + height - reserved_bottom))
+    # gaps_out: "top right bottom left"
+    local gaps_out gap_top gap_right gap_bottom gap_left
+    gaps_out=$(hyprctl getoption general:gaps_out -j | jq -r '.custom')
+    read -r gap_top gap_right gap_bottom gap_left <<<"$gaps_out"
+    gap_top=${gap_top:-0}; gap_right=${gap_right:-0}
+    gap_bottom=${gap_bottom:-0}; gap_left=${gap_left:-0}
+
+    local x_min=$((x + reserved_left + gap_left))
+    local y_min=$((y + reserved_top + gap_top))
+    local x_max=$((x + width - reserved_right - gap_right))
+    local y_max=$((y + height - reserved_bottom - gap_bottom))
 
     echo "$x_min $y_min $x_max $y_max"
 }
