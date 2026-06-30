@@ -84,27 +84,39 @@ physics_resolve_collision() {
     WIN_VX[$addr2]=$tmp_vx
     WIN_VY[$addr2]=$tmp_vy
 
-    # центры окон, чтобы понять, в какую сторону их раздвинуть
-    local cx1=$(( WIN_X[$addr1] + WIN_W[$addr1] / 2 ))
-    local cy1=$(( WIN_Y[$addr1] + WIN_H[$addr1] / 2 ))
-    local cx2=$(( WIN_X[$addr2] + WIN_W[$addr2] / 2 ))
-    local cy2=$(( WIN_Y[$addr2] + WIN_H[$addr2] / 2 ))
+    # глубина пересечения по каждой оси — раздвигаем по оси с меньшим перекрытием,
+    # чтобы окна расходились по кратчайшему пути и не залипали друг в друге
+    local ax1=${WIN_X[$addr1]} ay1=${WIN_Y[$addr1]}
+    local ax2=$(( ax1 + WIN_W[$addr1] )) ay2=$(( ay1 + WIN_H[$addr1] ))
+    local bx1=${WIN_X[$addr2]} by1=${WIN_Y[$addr2]}
+    local bx2=$(( bx1 + WIN_W[$addr2] )) by2=$(( by1 + WIN_H[$addr2] ))
 
-    local push=4
-    if (( cx1 <= cx2 )); then
-        WIN_X[$addr1]=$(( WIN_X[$addr1] - push ))
-        WIN_X[$addr2]=$(( WIN_X[$addr2] + push ))
-    else
-        WIN_X[$addr1]=$(( WIN_X[$addr1] + push ))
-        WIN_X[$addr2]=$(( WIN_X[$addr2] - push ))
-    fi
+    local overlap_x=$(( ax2 < bx2 ? ax2 - bx1 : bx2 - ax1 ))
+    local overlap_y=$(( ay2 < by2 ? ay2 - by1 : by2 - ay1 ))
 
-    if (( cy1 <= cy2 )); then
-        WIN_Y[$addr1]=$(( WIN_Y[$addr1] - push ))
-        WIN_Y[$addr2]=$(( WIN_Y[$addr2] + push ))
+    local cx1=$(( ax1 + WIN_W[$addr1] / 2 ))
+    local cy1=$(( ay1 + WIN_H[$addr1] / 2 ))
+    local cx2=$(( bx1 + WIN_W[$addr2] / 2 ))
+    local cy2=$(( by1 + WIN_H[$addr2] / 2 ))
+
+    if (( overlap_x < overlap_y )); then
+        local push=$(( overlap_x / 2 + 1 ))
+        if (( cx1 <= cx2 )); then
+            WIN_X[$addr1]=$(( ax1 - push ))
+            WIN_X[$addr2]=$(( bx1 + push ))
+        else
+            WIN_X[$addr1]=$(( ax1 + push ))
+            WIN_X[$addr2]=$(( bx1 - push ))
+        fi
     else
-        WIN_Y[$addr1]=$(( WIN_Y[$addr1] + push ))
-        WIN_Y[$addr2]=$(( WIN_Y[$addr2] - push ))
+        local push=$(( overlap_y / 2 + 1 ))
+        if (( cy1 <= cy2 )); then
+            WIN_Y[$addr1]=$(( ay1 - push ))
+            WIN_Y[$addr2]=$(( by1 + push ))
+        else
+            WIN_Y[$addr1]=$(( ay1 + push ))
+            WIN_Y[$addr2]=$(( by1 - push ))
+        fi
     fi
 }
 
