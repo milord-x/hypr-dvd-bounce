@@ -30,3 +30,25 @@ cd hypr-dvd-bounce
 
 This copies the scripts to `~/.local/share/hypr-dvd-bounce` and prints the keybind
 line to add to your config.
+
+## Usage
+
+Add to `~/.config/hypr/hyprland.conf` (see also [examples/hyprland.conf.example](examples/hyprland.conf.example)):
+
+```ini
+bind = SUPER SHIFT, D, exec, ~/.local/share/hypr-dvd-bounce/dvd-bounce.sh toggle
+```
+
+Reload Hyprland config (`hyprctl reload`), then press `SUPER SHIFT D` to start
+the bounce, and again to stop it.
+
+You can also drive it manually without a keybind:
+
+```bash
+~/.local/share/hypr-dvd-bounce/dvd-bounce.sh start
+~/.local/share/hypr-dvd-bounce/dvd-bounce.sh stop
+```
+
+Only windows on the **currently active workspace** are affected. Windows are
+switched to floating mode automatically so they can move freely; tiling layout
+is not restored automatically when you stop the effect.
